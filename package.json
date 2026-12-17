@@ -1,0 +1,24 @@
+{
+  "name": "mano",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Mano: controla tu PC con gestos de la mano usando la cámara",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "agent": "node server/agent.js",
+    "start": "node server/agent.js",
+    "setup": "node scripts/setup.mjs",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "1.4.0",
+    "obs-websocket-js": "5.0.8",
+    "ws": "8.23.2"
+  },
+  "devDependencies": {
+    "vite": "8.4.2"
+  }
+}

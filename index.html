@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0b0908" />
+    <meta name="description" content="MANO: controla tu PC con gestos de la mano. Todo en local, sin nube." />
+    <title>MANO · control por gestos</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230b0908'/%3E%3Ccircle cx='32' cy='32' r='19' fill='none' stroke='%23ffb469' stroke-width='2.5'/%3E%3Cpath d='M22 41V28m0 0v-4m0 4c0-2 1.4-3.4 3.2-3.4S28.4 26 28.4 28v6m0-8v-3.4m0 3.4c0-2 1.4-3.4 3.2-3.4s3.2 1.4 3.2 3.4V34m0-9.4v-2.2m0 2.2c0-2 1.4-3.4 3.2-3.4s3.2 1.4 3.2 3.4v11.2c0 5.4-4 9.2-9.2 9.2h-1.2c-2.8 0-4.6-.9-6.2-2.6l-3.4-3.6' fill='none' stroke='%23ffb469' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+    />
+    <link rel="preload" href="/fonts/BebasNeue.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/SpaceGrotesk.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <div class="grano" aria-hidden="true"></div>
+    <div class="brillo brillo--ambar" aria-hidden="true"></div>
+    <div class="brillo brillo--cian" aria-hidden="true"></div>
+
+    <header class="cabecera">
+      <div class="marca">
+        <span class="marca__aro" aria-hidden="true"></span>
+        <div class="marca__texto">
+          <h1>MANO</h1>
+          <p>Mando de gestos <span>·</span> PC local</p>
+        </div>
+      </div>
+
+      <div class="cabecera__derecha">
+        <div class="estado" id="estado-pc" title="Estado del agente de Windows">
+          <span class="estado__punto" id="punto-pc"></span>
+          <span id="texto-pc">PC sin conexión</span>
+        </div>
+        <div class="estado" id="estado-camara" title="Pulsa para apagar la cámara">
+          <span class="estado__punto" id="punto-camara"></span>
+          <span id="texto-camara">Cámara apagada</span>
+        </div>
+        <button class="boton-ajustes" id="abrir-ajustes" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.26.62.86 1.03 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1.03Z" />
+          </svg>
+          <span>Ajustes</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="tablero">
+      <section class="escena" aria-label="Cámara y gestos">
+        <div class="escena__marco" id="marco-camara">
+          <video id="video" playsinline muted autoplay></video>
+          <canvas id="lienzo" aria-hidden="true"></canvas>
+
+          <div class="escena__vacio" id="vacio">
+            <div class="diana" aria-hidden="true">
+              <span class="diana__aro diana__aro--1"></span>
+              <span class="diana__aro diana__aro--2"></span>
+              <span class="diana__aro diana__aro--3"></span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2" />
+                <path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2" />
+                <path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8" />
+                <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
+              </svg>
+            </div>
+            <h2 class="escena__titulo" id="vacio-titulo">Tu mano es el mando</h2>
+            <p class="escena__texto" id="vacio-texto">
+              Enciende la cámara, pon la mano a medio metro y prueba los gestos. El vídeo no sale de este ordenador.
+            </p>
+            <button class="boton boton--ambar" id="activar-camara" type="button">
+              <span>Activar cámara</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z" />
+                <circle cx="12" cy="13" r="3" />
+              </svg>
+            </button>
+            <p class="escena__nota">O prueba las acciones abajo, sin cámara.</p>
+          </div>
+
+          <div class="hud" id="hud">
+            <div class="hud__izquierda">
+              <span class="hud__etiqueta" id="hud-mano">SIN MANO</span>
+              <strong class="hud__gesto" id="hud-gesto">—</strong>
+            </div>
+            <div class="hud__derecha">
+              <span class="hud__dato" id="hud-fps">— fps</span>
+            </div>
+          </div>
+
+          <div class="progreso" id="progreso" aria-hidden="true"><span></span></div>
+          <div class="escena__esquinas" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <div class="escena__flash" id="flash" aria-hidden="true"></div>
+        </div>
+
+        <div class="tira-pruebas">
+          <div class="tira-pruebas__texto">
+            <span class="micro micro--ambar">Prueba manual</span>
+            <strong>Lanza una acción</strong>
+          </div>
+          <div class="tira-pruebas__botones" id="simuladores"></div>
+        </div>
+      </section>
+
+      <aside class="panel" aria-label="Modos y gestos">
+        <div class="panel__bloque">
+          <div class="panel__cabecera">
+            <span class="micro">Modo</span>
+            <span class="micro" id="pista-modo">—</span>
+          </div>
+
+          <div class="modos" id="modos" role="tablist" aria-label="Modo de control">
+            <span class="modos__indicador" id="modos-indicador" aria-hidden="true"></span>
+          </div>
+
+          <button class="obs-linea" id="obs-linea" type="button" title="Abrir ajustes de OBS">
+            <span class="obs-linea__punto" id="obs-linea-punto"></span>
+            <span id="obs-linea-texto">OBS sin conexión</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="panel__bloque panel__bloque--gestos">
+          <div class="panel__cabecera">
+            <span class="micro">Gestos</span>
+            <span class="micro micro--ambar" id="gesto-activo">en espera</span>
+          </div>
+          <div class="gestos" id="gestos"></div>
+          <div class="swipes" id="swipes"></div>
+        </div>
+
+        <div class="panel__bloque panel__bloque--actividad">
+          <div class="panel__cabecera">
+            <span class="micro">Actividad</span>
+            <button class="enlace" id="limpiar-registro" type="button">Limpiar</button>
+          </div>
+          <ul class="registro" id="registro" aria-live="polite"></ul>
+        </div>
+      </aside>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+      <span class="toast__marca" aria-hidden="true"></span>
+      <span id="toast-texto"></span>
+    </div>
+
+    <div class="cajon-fondo" id="cajon-fondo" hidden></div>
+
+    <aside class="cajon" id="cajon" aria-hidden="true" aria-labelledby="titulo-ajustes">
+      <header class="cajon__cabecera">
+        <div>
+          <span class="micro">Configuración</span>
+          <h2 id="titulo-ajustes">Ajustes</h2>
+        </div>
+        <button class="boton-cerrar" id="cerrar-ajustes" type="button" aria-label="Cerrar ajustes">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </header>
+
+      <div class="cajon__cuerpo">
+        <section class="ajuste">
+          <h3>Conexión con el PC</h3>
+          <label class="campo">
+            <span>Servidor WebSocket</span>
+            <input id="ajuste-ws" type="text" spellcheck="false" autocomplete="off" />
+          </label>
+          <div class="fila">
+            <button class="boton boton--ambar boton--pequeno" id="conectar-ws" type="button">Conectar</button>
+            <span class="estado-texto" id="estado-ws">Sin probar</span>
+          </div>
+          <p class="nota">En desarrollo se usa el proxy de Vite. Si abres la interfaz desde el agente, deja la dirección por defecto.</p>
+        </section>
+
+        <section class="ajuste">
+          <h3>OBS</h3>
+          <label class="campo">
+            <span>WebSocket</span>
+            <input id="ajuste-obs-url" type="text" spellcheck="false" autocomplete="off" placeholder="ws://127.0.0.1:4455" />
+          </label>
+          <label class="campo">
+            <span>Contraseña</span>
+            <input id="ajuste-obs-pass" type="password" autocomplete="off" placeholder="Sin contraseña" />
+          </label>
+          <label class="campo">
+            <span>Entrada de micrófono</span>
+            <input id="ajuste-mic" type="text" autocomplete="off" placeholder="Mic/Aux" />
+          </label>
+          <div class="fila">
+            <button class="boton boton--ambar boton--pequeno" id="guardar-obs" type="button">Guardar</button>
+            <button class="boton boton--fantasma boton--pequeno" id="probar-obs" type="button">Probar conexión</button>
+          </div>
+          <p class="nota" id="nota-obs">
+            En OBS: Herramientas → Servidor WebSocket. La contraseña de ahí es la que va aquí.
+          </p>
+          <div class="escenas" id="lista-escenas"></div>
+        </section>
+
+        <section class="ajuste">
+          <h3>Acciones rápidas</h3>
+          <div class="rapidas" id="rapidas"></div>
+        </section>
+
+        <section class="ajuste">
+          <h3>Emparejar móvil</h3>
+          <dl class="datos">
+            <dt>Red local</dt>
+            <dd id="dato-lan">—</dd>
+            <dt>Token</dt>
+            <dd id="dato-token">—</dd>
+          </dl>
+          <div class="fila">
+            <button class="boton boton--fantasma boton--pequeno" id="copiar-pair" type="button">Copiar datos</button>
+          </div>
+          <p class="nota">La futura app Android usará esta dirección. Solo funciona dentro de tu red local.</p>
+        </section>
+
+        <section class="ajuste ajuste--final">
+          <p class="nota nota--centro">
+            MANO v0.1 · MediaPipe Hand Landmarker · nada sale de tu ordenador.
+          </p>
+        </section>
+      </div>
+    </aside>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
